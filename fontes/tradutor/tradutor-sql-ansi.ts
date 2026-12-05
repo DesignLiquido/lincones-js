@@ -364,21 +364,21 @@ export class TradutorSqlAnsi {
         return resultado;
     }
 
-    dicionarioComandos: {[chave: string]: Function} = {
-        Alterar: this.traduzirComandoAlterar.bind(this),
-        Atualizar: this.traduzirComandoAtualizar.bind(this),
-        Criar: this.traduzirComandoCriar.bind(this),
-        Excluir: this.traduzirComandoExcluir.bind(this),
-        Inserir: this.traduzirComandoInserir.bind(this),
-        RemoverEntidade: this.traduzirComandoRemoverEntidade.bind(this),
-        Selecionar: this.traduzirComandoSelecionar.bind(this)
-    };
+    dicionarioComandos = new Map<unknown, (...argumentos: any[]) => any>([
+        [Alterar, this.traduzirComandoAlterar.bind(this)],
+        [Atualizar, this.traduzirComandoAtualizar.bind(this)],
+        [Criar, this.traduzirComandoCriar.bind(this)],
+        [Excluir, this.traduzirComandoExcluir.bind(this)],
+        [Inserir, this.traduzirComandoInserir.bind(this)],
+        [RemoverEntidade, this.traduzirComandoRemoverEntidade.bind(this)],
+        [Selecionar, this.traduzirComandoSelecionar.bind(this)],
+    ]);
 
     traduzir(comandos: Comando[]) {
         let resultado = '';
 
         for (const comando of comandos.filter((c) => c)) {
-            resultado += `${this.dicionarioComandos[comando.constructor.name](
+            resultado += `${this.dicionarioComandos.get(comando.constructor)(
                 comando
             )} \n`;
         }

@@ -1,4 +1,4 @@
-import { Alterar, Atualizar, Comando, Criar, RemoverEntidade } from "../comandos";
+import { Alterar, Atualizar, Comando, Criar, Excluir, Inserir, RemoverEntidade, Selecionar } from "../comandos";
 import { Coluna, Construto, Literal, OperacaoAlteracaoTabela, ParametroAnonimo, ParametroNomeado, ReferenciaColuna, Restricao } from "../construtos";
 
 import tiposDeSimbolos from '../tipos-de-simbolos';
@@ -15,15 +15,15 @@ export class TradutorReversoSqlAnsi {
         this.tamanhoIndentacao = tamanhoIndentacao;
     }
 
-    dicionarioComandos = {
-        Alterar: this.traduzirComandoAlterar.bind(this),
-        Atualizar: this.traduzirComandoAtualizar.bind(this),
-        Criar: this.traduzirComandoCriar.bind(this),
-        Excluir: this.traduzirComandoExcluir.bind(this),
-        Inserir: this.traduzirComandoInserir.bind(this),
-        RemoverEntidade: this.traduzirComandoRemoverEntidade.bind(this),
-        Selecionar: this.traduzirComandoSelecionar.bind(this)
-    };
+    dicionarioComandos = new Map<unknown, (...argumentos: any[]) => any>([
+        [Alterar, this.traduzirComandoAlterar.bind(this)],
+        [Atualizar, this.traduzirComandoAtualizar.bind(this)],
+        [Criar, this.traduzirComandoCriar.bind(this)],
+        [Excluir, this.traduzirComandoExcluir.bind(this)],
+        [Inserir, this.traduzirComandoInserir.bind(this)],
+        [RemoverEntidade, this.traduzirComandoRemoverEntidade.bind(this)],
+        [Selecionar, this.traduzirComandoSelecionar.bind(this)],
+    ]);
 
     protected traduzirIdentificador(nome: string): string {
         if (!nome) return "";
@@ -377,7 +377,7 @@ export class TradutorReversoSqlAnsi {
         let resultado = '';
 
         for (const comando of comandos.filter((c) => c)) {
-            resultado += `${(this.dicionarioComandos as unknown as Record<string, (c: Comando) => string>)[comando.constructor.name](comando)} \n`;
+            resultado += `${this.dicionarioComandos.get(comando.constructor)(comando)} \n`;
         }
 
         return resultado;
